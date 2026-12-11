@@ -6,7 +6,7 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 
-#include <app_version.h>
+#include <zephyr/app_version.h>
 
 #ifdef CONFIG_SPI_TEST
 #include "spi_test.h"
