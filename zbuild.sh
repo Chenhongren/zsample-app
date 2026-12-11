@@ -133,6 +133,13 @@ if [ "${build}" == "1" ]; then
 	fi
 	west_args+=("${source_dir}" -- "${arg_overlay}" "${arg_prj_cfg}")
 
+	if [ "${sysbuild}" = "1" ] && [ "${job}" = "program" ]; then
+		sysbuild_conf="${fname%/*}/sysbuild.conf"
+		if [ -f "${source_dir}/${sysbuild_conf}" ]; then
+			west_args+=("-DSB_CONF_FILE=${sysbuild_conf}")
+		fi
+	fi
+
 	printf "\n\nINFO: Build image...\n"
 	printf "INFO: command:"
 	printf " %q" west "${west_args[@]}"
@@ -150,6 +157,10 @@ if [ "${update}" == "1" ]; then
 		domains_file="${build_dir}/domains.yaml"
 		if [ ! -f "${domains_file}" ]; then
 			printf "ERROR: Cannot find sysbuild domain information (%s)\n" "${domains_file}" >&2
+			exit 1
+		fi
+		if grep -q '^  - name: mcuboot$' "${domains_file}"; then
+			printf "ERROR: --update does not support a multi-image MCUboot build.\n" >&2
 			exit 1
 		fi
 		# Zephyr records the main application in the default entry.

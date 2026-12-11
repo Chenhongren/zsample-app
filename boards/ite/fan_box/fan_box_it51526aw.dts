@@ -97,3 +97,29 @@
 	pinctrl-0 = <&adc0_ch3_gpi3_default>;
 	pinctrl-names = "default";
 };
+
+&flash0 {
+	partitions {
+		ranges;
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x00000000 0x20000>;
+		};
+
+		slot0_partition: partition@00020000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image0";
+			reg = <0x00020000 0x30000>;
+		};
+
+		slot1_partition: partition@00050000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image1";
+			reg = <0x00050000 0x30000>;
+		};
+	};
+};
