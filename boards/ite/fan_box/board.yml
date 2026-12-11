@@ -7,3 +7,4 @@ board:
   full_name: Fan Box
   socs:
     - name: it82000bw
+    - name: it51526aw

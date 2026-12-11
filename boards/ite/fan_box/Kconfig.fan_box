@@ -2,4 +2,5 @@
 # SPDX-License-Identifier: Apache-2.0
 
 config BOARD_FAN_BOX
-	select SOC_IT82000BW
+	select SOC_IT82000BW if BOARD_FAN_BOX_IT82000BW
+	select SOC_IT51526AW if BOARD_FAN_BOX_IT51526AW
