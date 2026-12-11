@@ -1,11 +1,10 @@
-From 6428696a820639ef2630dfb680a292014d7b5567 Mon Sep 17 00:00:00 2001
+From 2870803efa6931934aa99464974179b60c0eaefd Mon Sep 17 00:00:00 2001
 From: Ren Chen <Ren.Chen@ite.com.tw>
-Date: Fri, 1 Nov 2024 13:07:38 +0800
+Date: Fri, 11 Dec 2026 12:55:28 +0800
 Subject: [PATCH] driver: spi: it8xxx2: support dual and quad modes
 
 This commit enables dual and quad modes.
 
-Change-Id: I04ca1d842278efc4706d106a3c42a3fca9dfae53
 Signed-off-by: Ren Chen <Ren.Chen@ite.com.tw>
 ---
  drivers/spi/spi_it8xxx2.c                  | 138 ++++++++++++++++++++-
@@ -20,7 +19,7 @@ Signed-off-by: Ren Chen <Ren.Chen@ite.com.tw>
  create mode 100644 dts/bindings/misc/ite,it8xxx2-gctrl.yaml
 
 diff --git a/drivers/spi/spi_it8xxx2.c b/drivers/spi/spi_it8xxx2.c
-index 07b4c16d79f..bb9a0c76412 100644
+index 546ce7ddc93..5d9d08a7ce0 100644
 --- a/drivers/spi/spi_it8xxx2.c
 +++ b/drivers/spi/spi_it8xxx2.c
 @@ -32,6 +32,11 @@ LOG_MODULE_REGISTER(spi_it8xxx2, CONFIG_SPI_LOG_LEVEL);
@@ -35,7 +34,7 @@ index 07b4c16d79f..bb9a0c76412 100644
  
  #define SPI04_CTRL3 0x04
  #define AUTO_MODE   BIT(5)
-@@ -87,10 +92,18 @@ struct spi_it8xxx2_cmdq_data {
+@@ -91,10 +96,18 @@ struct spi_it8xxx2_cmdq_data {
  	uint8_t write_data[SPI_CMDQ_WR_CMD_LEN_MAX];
  };
  
@@ -54,7 +53,7 @@ index 07b4c16d79f..bb9a0c76412 100644
  };
  
  struct spi_it8xxx2_data {
-@@ -138,6 +151,104 @@ static inline int spi_it8xxx2_set_freq(const struct device *dev, const uint32_t
+@@ -168,6 +181,104 @@ static inline int spi_it8xxx2_set_freq(const struct device *dev, const uint32_t
  	return 0;
  }
  
@@ -127,13 +126,13 @@ index 07b4c16d79f..bb9a0c76412 100644
 +
 +	switch (operation & SPI_LINES_MASK) {
 +	case SPI_LINES_SINGLE:
-+		spi_it8xxx2_enable_3_wire(dev, spi_cfg->slave, false);
++		spi_it8xxx2_enable_3_wire(dev, spi_cfg->peripheral, false);
 +		spi_it8xxx2_enable_dual_pin(dev, false);
 +		spi_it8xxx2_enable_quad_pin(dev, false);
 +		LOG_DBG("Single mode is selected");
 +		break;
 +	case SPI_LINES_DUAL:
-+		spi_it8xxx2_enable_3_wire(dev, spi_cfg->slave, true);
++		spi_it8xxx2_enable_3_wire(dev, spi_cfg->peripheral, true);
 +		spi_it8xxx2_enable_dual_pin(dev, true);
 +		spi_it8xxx2_enable_quad_pin(dev, false);
 +		LOG_DBG("Dual mode is selected");
@@ -143,7 +142,7 @@ index 07b4c16d79f..bb9a0c76412 100644
 +			LOG_ERR("Quad mode is disabled");
 +			return -ENOTSUP;
 +		}
-+		spi_it8xxx2_enable_3_wire(dev, spi_cfg->slave, true);
++		spi_it8xxx2_enable_3_wire(dev, spi_cfg->peripheral, true);
 +		spi_it8xxx2_enable_dual_pin(dev, false);
 +		spi_it8xxx2_enable_quad_pin(dev, true);
 +		LOG_DBG("Quad mode is selected");
@@ -159,7 +158,7 @@ index 07b4c16d79f..bb9a0c76412 100644
  static int spi_it8xxx2_configure(const struct device *dev, const struct spi_config *spi_cfg)
  {
  	const struct spi_it8xxx2_config *cfg = dev->config;
-@@ -180,10 +291,11 @@ static int spi_it8xxx2_configure(const struct device *dev, const struct spi_conf
+@@ -216,10 +327,11 @@ static int spi_it8xxx2_configure(const struct device *dev, const struct spi_conf
  		return -ENOTSUP;
  	}
  
@@ -175,7 +174,7 @@ index 07b4c16d79f..bb9a0c76412 100644
  	}
  
  	ret = spi_it8xxx2_set_freq(dev, spi_cfg->frequency);
-@@ -337,6 +449,13 @@ static int spi_it8xxx2_next_xfer(const struct device *dev)
+@@ -370,6 +482,13 @@ static int spi_it8xxx2_next_xfer(const struct device *dev)
  	}
  
  	memset(&data->cmdq_data, 0, sizeof(struct spi_it8xxx2_cmdq_data));
@@ -189,7 +188,7 @@ index 07b4c16d79f..bb9a0c76412 100644
  
  	/* Prepare command queue data */
  	if (!spi_context_tx_on(ctx)) {
-@@ -511,12 +630,23 @@ static DEVICE_API(spi, spi_it8xxx2_driver_api) = {
+@@ -547,12 +666,23 @@ static DEVICE_API(spi, spi_it8xxx2_driver_api) = {
  #endif
  };
  
@@ -291,51 +290,51 @@ index 66701925b5b..f6f44f17c45 100644
 +    description: |
 +      Names of each spi-io-modes entry.
 diff --git a/dts/riscv/ite/it81xx2.dtsi b/dts/riscv/ite/it81xx2.dtsi
-index e5f1afc09ab..52a3333c233 100644
+index 8174faa6d2f..ded6de45e7e 100644
 --- a/dts/riscv/ite/it81xx2.dtsi
 +++ b/dts/riscv/ite/it81xx2.dtsi
-@@ -635,6 +635,8 @@
- 			reg = <0x00f02600 0x34>;
+@@ -580,6 +580,8 @@
+ 			#size-cells = <0>;
  			interrupt-parent = <&intc>;
  			interrupts = <37 IRQ_TYPE_EDGE_RISING>;
 +			spi-io-modes = <&gctrl 0x46 2>;
 +			spi-io-mode-names = "dual";
  			status = "disabled";
  		};
- 	};
+ 
 diff --git a/dts/riscv/ite/it82xx2.dtsi b/dts/riscv/ite/it82xx2.dtsi
-index 4e9b072ae6d..48f8af01251 100644
+index 8bbab5526af..9236dfe3e4a 100644
 --- a/dts/riscv/ite/it82xx2.dtsi
 +++ b/dts/riscv/ite/it82xx2.dtsi
-@@ -32,6 +32,7 @@
- 		gpiogcr: gpio-gcr@f03e00 {
- 			compatible = "ite,it8xxx2-gpiogcr";
- 			reg = <0x00f03e00 0x2f>;
-+			#spi-io-mode-cells = <2>;
- 		};
- 
- 		gpioa: gpio@f01601 {
-@@ -1025,6 +1026,8 @@
- 			reg = <0x00f02600 0x34>;
+@@ -887,6 +887,8 @@
+ 			#size-cells = <0>;
  			interrupt-parent = <&intc>;
  			interrupts = <37 IRQ_TYPE_EDGE_RISING>;
 +			spi-io-modes = <&gpiogcr 0x26 4>, <&gpiogcr 0x26 6>;
 +			spi-io-mode-names = "dual", "quad";
  			status = "disabled";
  		};
- 	};
+ 
+@@ -921,6 +923,7 @@
+ 		gpiogcr: gpio-gcr@f03e00 {
+ 			compatible = "ite,it8xxx2-gpiogcr";
+ 			reg = <0x00f03e00 0x2f>;
++			#spi-io-mode-cells = <2>;
+ 		};
+ 
+ 		intc: interrupt-controller@f03f00 {
 diff --git a/dts/riscv/ite/it8xxx2.dtsi b/dts/riscv/ite/it8xxx2.dtsi
-index 05610ce9843..f6eb1c007ee 100644
+index a03309ff01f..2018a90e2ef 100644
 --- a/dts/riscv/ite/it8xxx2.dtsi
 +++ b/dts/riscv/ite/it8xxx2.dtsi
-@@ -670,6 +670,7 @@
+@@ -640,6 +640,7 @@
  		gctrl: general-control@f02000 {
  			compatible = "ite,it8xxx2-gctrl";
  			reg = <0x00f02000 0x100>;
 +			#spi-io-mode-cells = <2>;
  		};
  
- 		peci0: peci@f02c00 {
+ 		bbram: bb-ram@f02200 {
 -- 
 2.34.1
 

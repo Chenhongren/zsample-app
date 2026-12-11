@@ -12,7 +12,7 @@ manifest:
   projects:
     - name: zephyr
       remote: zephyrproject-rtos
-      revision: 7bc9e93d3f67986fe0f9989bbd8229f3d21a9be1
+      revision: b8fd8b90e224f28bf38db2b52165d793bb3d531e
       import:
         # By using name-allowlist we can clone only the modules that are
         # strictly needed by the application.
