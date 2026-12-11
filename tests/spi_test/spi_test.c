@@ -18,7 +18,7 @@ LOG_MODULE_REGISTER(spi_test, LOG_LEVEL_INF);
 static struct spi_config spi_cfg = {
 	.operation = SPI_WORD_SET(8),
 	.frequency = MHZ(48),
-	.slave = 0,
+	.peripheral = 0,
 };
 
 #if CONFIG_SPI_TEST_ASYNC_TRANSFER
@@ -449,16 +449,16 @@ int spi_test(void)
 	}
 
 #if CONFIG_SPI_TEST_JEDEC_ID
-	spi_cfg.slave = 0;
-	LOG_INF("start spi jedec id test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi jedec id test (cs = %d)", spi_cfg.peripheral);
 
 	ret = read_jedec_id(spi_device);
 	if (ret) {
 		return ret;
 	}
 
-	spi_cfg.slave = 1;
-	LOG_INF("start spi jedec id test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 1;
+	LOG_INF("start spi jedec id test (cs = %d)", spi_cfg.peripheral);
 	ret = read_jedec_id(spi_device);
 	if (ret) {
 		return ret;
@@ -468,8 +468,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_JEDEC_ID */
 
 #if CONFIG_SPI_TEST_FREQUENCY
-	spi_cfg.slave = 0;
-	LOG_INF("start spi frequency test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi frequency test (cs = %d)", spi_cfg.peripheral);
 
 	for (int i = 0; i <= 7; i++) {
 		if (i == 0) {
@@ -490,8 +490,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_FREQUENCY */
 
 #if CONFIG_SPI_TEST_ASYNC_TRANSFER
-	spi_cfg.slave = 1;
-	LOG_INF("start spi async transfer test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 1;
+	LOG_INF("start spi async transfer test (cs = %d)", spi_cfg.peripheral);
 
 	if (IS_ENABLED(CONFIG_SPI_ASYNC)) {
 		struct k_thread async_thread;
@@ -514,8 +514,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_ASYNC_TRANSFER */
 
 #if CONFIG_SPI_TEST_FLASH_ACCESS
-	spi_cfg.slave = 0;
-	LOG_INF("start spi flash access test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi flash access test (cs = %d)", spi_cfg.peripheral);
 
 	ret = flash_access_test(128);
 	if (ret) {
@@ -526,8 +526,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_FLASH_ACCESS */
 
 #if CONFIG_SPI_TEST_DUAL_MODE
-	spi_cfg.slave = 1;
-	LOG_INF("start spi dual mode test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 1;
+	LOG_INF("start spi dual mode test (cs = %d)", spi_cfg.peripheral);
 
 	spi_cfg.operation &= ~(SPI_LINES_SINGLE | SPI_LINES_QUAD);
 	spi_cfg.operation |= SPI_LINES_DUAL;
@@ -540,8 +540,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_DUAL_MODE */
 
 #if CONFIG_SPI_TEST_QUAD_MODE
-	spi_cfg.slave = 1;
-	LOG_INF("start spi quad mode test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 1;
+	LOG_INF("start spi quad mode test (cs = %d)", spi_cfg.peripheral);
 
 	spi_cfg.operation |= SPI_LINES_SINGLE;
 	spi_cfg.operation &= ~(SPI_LINES_DUAL | SPI_LINES_QUAD);
@@ -568,8 +568,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_QUAD_MODE */
 
 #if CONFIG_SPI_TEST_LINE_MODE
-	spi_cfg.slave = 0;
-	LOG_INF("start spi line mode test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi line mode test (cs = %d)", spi_cfg.peripheral);
 
 	spi_cfg.operation |= (SPI_MODE_CPHA | SPI_MODE_CPOL);
 	ret = read_jedec_id(spi_device);
@@ -596,8 +596,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_LINE_MODE */
 
 #if CONFIG_SPI_TEST_RX_ONLY
-	spi_cfg.slave = 0;
-	LOG_INF("start spi rx only test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi rx only test (cs = %d)", spi_cfg.peripheral);
 
 	uint8_t rx_3_rx_data[3] = {0x0, 0x1, 0x2};
 	uint8_t rx_4_rx_data[4] = {0x3, 0x4, 0x5, 0x6};
@@ -626,8 +626,8 @@ int spi_test(void)
 #endif /* CONFIG_SPI_TEST_RX_ONLY */
 
 #if CONFIG_SPI_TEST_TX_ONLY
-	spi_cfg.slave = 0;
-	LOG_INF("start spi tx only test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi tx only test (cs = %d)", spi_cfg.peripheral);
 
 	uint8_t tx_3_tx_data[3] = {0x0, 0x1, 0x2};
 	uint8_t tx_4_tx_data[4] = {0x3, 0x4, 0x5, 0x6};
@@ -657,8 +657,8 @@ int spi_test(void)
 
 #if CONFIG_SPI_TEST_TX_RX
 	spi_cfg.frequency = MHZ(12);
-	spi_cfg.slave = 0;
-	LOG_INF("start spi tx-then-rx test (cs = %d)", spi_cfg.slave);
+	spi_cfg.peripheral = 0;
+	LOG_INF("start spi tx-then-rx test (cs = %d)", spi_cfg.peripheral);
 
 	uint8_t txrx_3_tx_data[3] = {0x0, 0x1, 0x2};
 	uint8_t txrx_4_tx_data[4] = {0x3, 0x0, 0x0, 0x10};
