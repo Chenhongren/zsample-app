@@ -3,6 +3,7 @@
 version=0.1.2
 build=0
 update=0
+sysbuild=0
 
 func_help() {
 	printf "HELP: zbuild, version %s" "$version"
@@ -18,6 +19,7 @@ func_help() {
 		"this is required if \"job\" option is \"tests\", default: null"
 	printf "\t--build  | -b Build the firmware, default: disable\n"
 	printf "\t--update | -u Update the firmware after compiling, default: disable\n"
+	printf "\t--sysbuild    Build with Zephyr sysbuild, default: disable\n"
 	printf "\t--help   | -h Help\n"
 	exit 1
 }
@@ -54,6 +56,9 @@ do
 	elif [ "$1" = "--update" ] || [ "$1" = "-u" ]; then
 		update=1
 		shift 1
+	elif [ "$1" = "--sysbuild" ]; then
+		sysbuild=1
+		shift
 	elif [ "$1" = "--help" ] || [ "$1" = "-h" ]; then
 		func_help
 		shift 1
@@ -74,6 +79,10 @@ if [ "${job}" = "tests" ]; then
 else
 	fname="program/${board_ref}/boards/prj"
 	build_dir="build/${board_ref}"
+fi
+
+if [ "${sysbuild}" = "1" ]; then
+	build_dir="${build_dir}_sysbuild"
 fi
 
 arg_overlay="-DDTC_OVERLAY_FILE=${fname}.overlay"
@@ -118,14 +127,18 @@ if [ "${build}" == "1" ]; then
 	else
 		source_dir=zephyr
 	fi
-	printf "\n\nINFO: Build image...\n"
-	printf "INFO: command: %s\n\t\t%s\n\t\t%s\n\n" \
-		"west build --force -p always -b "${board_ref}" ${source_dir} -d "${build_dir}" \\" \
-		""${arg_overlay}" \\" "${arg_prj_cfg}"
-
-	if ! west build --force -p always -b "${board_ref}" ${source_dir} -d "${build_dir}" "${arg_overlay}" "${arg_prj_cfg}"; then
-		exit
+	west_args=(build --force -p always -b "${board_ref}" -d "${build_dir}")
+	if [ "${sysbuild}" = "1" ]; then
+		west_args+=(--sysbuild)
 	fi
+	west_args+=("${source_dir}" -- "${arg_overlay}" "${arg_prj_cfg}")
+
+	printf "\n\nINFO: Build image...\n"
+	printf "INFO: command:"
+	printf " %q" west "${west_args[@]}"
+	printf "\n\n"
+
+	west "${west_args[@]}" || exit $?
 else
 	printf "\n\nINFO: Skip firmware build(%s) update...\n" "${board_ref}_${board_func}"
 fi
@@ -133,9 +146,24 @@ fi
 binary_fw="${build_dir}"/zephyr/zephyr.bin
 
 if [ "${update}" == "1" ]; then
+	if [ "${sysbuild}" = "1" ]; then
+		domains_file="${build_dir}/domains.yaml"
+		if [ ! -f "${domains_file}" ]; then
+			printf "ERROR: Cannot find sysbuild domain information (%s)\n" "${domains_file}" >&2
+			exit 1
+		fi
+		# Zephyr records the main application in the default entry.
+		main_image=$(sed -n 's/^default: //p' "${domains_file}")
+		if [ -z "${main_image}" ]; then
+			printf "ERROR: Cannot find the default sysbuild image (%s)\n" "${domains_file}" >&2
+			exit 1
+		fi
+		binary_fw="${build_dir}/${main_image}/zephyr/zephyr.bin"
+	fi
+
 	if [ ! -e "${binary_fw}" ]; then
 		printf "\n\nERROR: Cannot find firmware image(%s)\n" "${binary_fw}"
-		exit
+		exit 1
 	fi
 
 	printf "\n\nINFO: Update firmware...\n"
